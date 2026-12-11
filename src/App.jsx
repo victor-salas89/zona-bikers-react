@@ -60,7 +60,14 @@ function App() {
           <Route path="/detalle-blog2" element={<DetalleBlog2 />} />
           <Route path="/admin" element={<ProtectedRoute><Admin /></ProtectedRoute>} />
           <Route path="/admin-productos" element={<ProtectedRoute><AdminProductos /></ProtectedRoute>} />
-          <Route path="/admin-nuevo-producto" element={<ProtectedRoute><AdminNuevoProducto /></ProtectedRoute>} />
+          <Route
+  path="/admin-nuevo-producto"
+  element={
+    <ProtectedRoute roles={["administrador"]}>
+      <AdminNuevoProducto />
+    </ProtectedRoute>
+  }
+/>
           <Route path="/admin-usuarios" element={<ProtectedRoute roles={["administrador"]}><AdminUsuarios /></ProtectedRoute>} />
           <Route path="/admin-nuevo-usuario" element={<ProtectedRoute roles={["administrador"]}><AdminNuevoUsuario /></ProtectedRoute>} />
         </Routes>

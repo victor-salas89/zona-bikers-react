@@ -38,7 +38,7 @@ public class SecurityConfig {
     .requestMatchers(HttpMethod.POST,"/api/auth/login","/api/auth/registro").permitAll()
     .requestMatchers(HttpMethod.GET,"/api/productos","/api/productos/**","/api/prueba").permitAll()
     .requestMatchers("/api/usuarios/**").hasRole("administrador")
-    .requestMatchers("/api/productos/**").hasAnyRole("administrador","vendedor")
+    .requestMatchers("/api/productos/**").hasRole("administrador")
     .requestMatchers("/api/auth/**","/api/pedidos/**").authenticated()
     .anyRequest().denyAll())
    .addFilterBefore(new OncePerRequestFilter(){
