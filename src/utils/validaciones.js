@@ -82,11 +82,11 @@ export function validarLogin(correo, contrasena) {
  */
 export function validarRegistro(datos) {
   const errores = {};
-  const run = datos.run.trim();
-  const nombre = datos.nombre.trim();
-  const apellidos = datos.apellidos.trim();
-  const correo = datos.correo.trim();
-  const direccion = datos.direccion.trim();
+  const run = (datos.run ?? '').trim();
+  const nombre = (datos.nombre ?? '').trim();
+  const apellidos = (datos.apellidos ?? '').trim();
+  const correo = (datos.correo ?? '').trim();
+  const direccion = (datos.direccion ?? '').trim();
 
   if (run === "") errores.run = "El RUN es requerido.";
   else if (!validarRut(run))

@@ -29,12 +29,12 @@ describe('Validaciones administrativas adicionales', () => {
   it('conserva región y comuna y rechaza RUN incorrecto', () => {
     abrir('/admin-nuevo-usuario');
     cambiar('Nombre', 'Ana'); cambiar('Correo', 'ana@gmail.com'); cambiar('Contraseña', 'Prueba123');
-    cambiar('RUN (opcional)', '123456784');
+    cambiar('RUN', '123456784');
     cambiar('Región', 'Región Metropolitana'); cambiar('Comuna', 'Santiago');
     cambiar('Región', 'Región de Valparaíso');
     expect(screen.getByLabelText('Comuna').value).toBe('');
     fireEvent.click(screen.getByRole('button', { name: 'Guardar usuario' }));
-    expect(screen.getByText('El RUN ingresado no es válido.')).toBeTruthy();
+    expect(screen.getByText(/El RUN ingresado no es válido/)).toBeTruthy();
   });
   it('rechaza stock crítico negativo y avisa cuando el stock es bajo', async () => {
     vi.spyOn(window, 'alert').mockImplementation(() => {});

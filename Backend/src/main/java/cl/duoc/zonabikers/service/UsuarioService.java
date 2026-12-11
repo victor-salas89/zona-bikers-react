@@ -11,6 +11,10 @@ import java.util.Locale;
 import static org.springframework.http.HttpStatus.*;
 @Service
 public class UsuarioService {
+ public static class CampoInvalido extends ResponseStatusException {
+  public final String campo;
+  public CampoInvalido(String campo,String mensaje) { super(BAD_REQUEST,mensaje); this.campo=campo; }
+ }
  private final UsuarioRepository repo; private final PasswordEncoder encoder;
  public UsuarioService(UsuarioRepository repo,PasswordEncoder encoder) {this.repo=repo;this.encoder=encoder;}
  public static String correo(String value) {return value.trim().toLowerCase(Locale.ROOT);}
@@ -25,9 +29,9 @@ public class UsuarioService {
    if(d.contrasena().length()<8 || d.contrasena().getBytes(StandardCharsets.UTF_8).length>72) throw new ResponseStatusException(BAD_REQUEST,"La contraseña debe tener al menos 8 caracteres y hasta 72 bytes.");
    u.passwordHash=encoder.encode(d.contrasena());
   } else if(id==null) throw new ResponseStatusException(BAD_REQUEST,"La contraseña es requerida.");
-  if(d.run()!=null && !d.run().isBlank() && !rutValido(d.run())) throw new ResponseStatusException(BAD_REQUEST,"RUN inválido.");
+  if(d.run()==null || !rutValido(d.run())) throw new CampoInvalido("run","El RUN ingresado no es válido (Ingrese sin puntos ni guión).");
   if(d.region()!=null && !d.region().isBlank()) PedidoService.validarUbicacion(d.region(),d.comuna());
-  if(!correo(d.correo()).matches("^[^\\s@]+@(duoc\\.cl|profesor\\.duoc\\.cl|gmail\\.com)$")) throw new ResponseStatusException(BAD_REQUEST,"Dominio de correo no permitido.");
+  if(!correo(d.correo()).matches("^[^\\s@]+@(duoc\\.cl|profesor\\.duoc\\.cl|gmail\\.com)$")) throw new CampoInvalido("correo","Solo se permiten correos @duoc.cl, @profesor.duoc.cl o @gmail.com.");
   u.correo=correo(d.correo()); u.rol=rol; u.nombre=d.nombre().trim(); u.apellidos=d.apellidos(); u.run=d.run();
   u.region=d.region(); u.comuna=d.comuna(); u.direccion=d.direccion(); u.fechaNacimiento=d.fechaNacimiento();
   if(id!=null) u.versionSesion++;

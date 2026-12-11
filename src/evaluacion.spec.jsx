@@ -506,6 +506,7 @@ describe('Administración persistente', () => {
     enviar('Guardar usuario');
     expect(screen.getByText('El nombre es requerido.')).toBeTruthy();
     escribir('Nombre', 'Persona de prueba');
+    escribir('RUN', '123456785'); escribir('Apellidos', 'Prueba'); escribir('Dirección', 'Calle 123');
     escribir('Correo', 'persona@gmail.com');
     escribir('Contraseña', 'Prueba123');
     escribir('Rol', 'vendedor');
@@ -518,6 +519,7 @@ describe('Administración persistente', () => {
     abrir('/admin-nuevo-usuario?id=3');
     await screen.findByLabelText('Nombre');
     escribir('Nombre', 'Cliente actualizado');
+    escribir('RUN', '123456785'); escribir('Apellidos', 'Prueba'); escribir('Dirección', 'Calle 123');
     enviar('Guardar usuario');
     expect(await screen.findByText('Cliente actualizado')).toBeTruthy();
     enviar('Eliminar cliente@gmail.com');
@@ -528,6 +530,7 @@ describe('Administración persistente', () => {
   it('impide correos duplicados', async () => {
     abrir('/admin-nuevo-usuario');
     escribir('Nombre', 'Otra persona');
+    escribir('RUN', '123456785'); escribir('Apellidos', 'Prueba'); escribir('Dirección', 'Calle 123');
     escribir('Correo', 'admin@duoc.cl');
     escribir('Contraseña', 'Prueba123');
     enviar('Guardar usuario');

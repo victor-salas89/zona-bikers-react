@@ -14,7 +14,9 @@ async function solicitar(ruta, { method = 'GET', body, publico = false } = {}, s
   const datos = await respuesta.json().catch(() => null);
   if (!respuesta.ok) {
     if (respuesta.status === 401 && !publico && leerSesion()?.token === sesion?.token) limpiarSesion();
-    throw new Error(datos?.message || (respuesta.status === 403 ? 'No tienes permisos para esta acción.' : 'No se pudo completar la solicitud.'));
+    const error = new Error(datos?.message || (respuesta.status === 403 ? 'No tienes permisos para esta acción.' : 'No se pudo completar la solicitud.'));
+    error.errores = datos?.errores;
+    throw error;
   }
   return datos;
 }

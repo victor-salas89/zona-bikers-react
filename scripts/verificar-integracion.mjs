@@ -67,7 +67,7 @@ try {
   await page.getByRole('rowheader', { name: 'Producto verificado' }).waitFor();
   assert.equal((await api('/productos/' + producto.id)).data.nombre, 'Producto verificado');
   checks.push('Login administrador y alta/edición de producto desde React persistidos en MySQL');
-  const vendedor = await api('/usuarios', { token, method: 'POST', body: { correo: 'prueba-vendedor@duoc.cl', nombre: 'Vendedor', contrasena: clave, rol: 'vendedor' } }); assert.equal(vendedor.status, 201);
+  const vendedor = await api('/usuarios', { token, method: 'POST', body: { correo: 'prueba-vendedor@duoc.cl', nombre: 'Vendedor', apellidos: 'Prueba', run: '123456785', direccion: 'Calle 123', contrasena: clave, rol: 'vendedor' } }); assert.equal(vendedor.status, 201);
   const loginV = await api('/auth/login', { method: 'POST', body: { correo: 'prueba-vendedor@duoc.cl', contrasena: clave } });
   assert.equal((await api('/usuarios', { token: loginV.data.token })).status, 403);
   assert.equal((await api('/auth/registro', { method: 'POST', body: { correo: 'ataque@gmail.com', nombre: 'Ataque', contrasena: clave, rol: 'administrador' } })).status, 400);

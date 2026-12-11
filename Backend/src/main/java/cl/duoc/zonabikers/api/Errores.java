@@ -7,6 +7,10 @@ import org.springframework.dao.*;
 import java.util.Map;
 @RestControllerAdvice
 public class Errores {
+ @ExceptionHandler(cl.duoc.zonabikers.service.UsuarioService.CampoInvalido.class)
+ ResponseEntity<?> campo(cl.duoc.zonabikers.service.UsuarioService.CampoInvalido e) {
+  return ResponseEntity.badRequest().body(Map.of("message","Revisa los datos enviados.","errores",Map.of(e.campo,e.getReason())));
+ }
  @ExceptionHandler(ResponseStatusException.class)
  ResponseEntity<?> negocio(ResponseStatusException e) { return ResponseEntity.status(e.getStatusCode()).body(Map.of("message", e.getReason()==null?"Solicitud inválida":e.getReason())); }
  @ExceptionHandler(MethodArgumentNotValidException.class)

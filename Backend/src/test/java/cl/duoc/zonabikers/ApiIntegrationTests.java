@@ -62,6 +62,44 @@ class ApiIntegrationTests {
   assertEquals(409,request("POST","/api/auth/registro",cuenta("cliente"),null).statusCode());
  }
  @Test void registroNoEscalaRoles() throws Exception {assertEquals(400,request("POST","/api/auth/registro",cuenta("administrador"),null).statusCode());assertFalse(usuarios.existsByCorreo("nueva@gmail.com"));}
+ @Test void administracionRechazaCamposOmitidosNulosYBlancos() throws Exception {
+  for(String metodo:List.of("POST","PUT")) for(String campo:List.of("run","nombre","apellidos","correo","direccion")) {
+   for(int caso=0;caso<3;caso++) {
+    var d=new HashMap<>(cuenta("cliente"));
+    if(caso==0)d.remove(campo);else d.put(campo,caso==1?null:"   ");
+    var r=request(metodo,metodo.equals("POST")?"/api/usuarios":"/api/usuarios/"+cliente.id,d,ta);
+    assertEquals(400,r.statusCode(),metodo+" "+campo+": "+r.body());
+    assertTrue(json(r).get("errores").has(campo),r.body());
+   }
+  }
+  assertEquals(4,usuarios.count());assertEquals("cliente",usuarios.findById(cliente.id).orElseThrow().nombre);
+ }
+ @Test void administracionRechazaLongitudesRunYDominioEnAmbasOperaciones() throws Exception {
+  var casos=List.of(Map.entry("nombre","n".repeat(51)),Map.entry("apellidos","a".repeat(101)),
+   Map.entry("correo","a".repeat(91)+"@gmail.com"),Map.entry("direccion","d".repeat(301)),
+   Map.entry("correo","a@example.com"),Map.entry("run","123456784"),Map.entry("run","12.345.678-5"),
+   Map.entry("run","12345678-5"),Map.entry("run","12345K"),Map.entry("run","1234567890"));
+  for(String metodo:List.of("POST","PUT")) for(var caso:casos) {
+   var d=new HashMap<>(cuenta("cliente"));d.put(caso.getKey(),caso.getValue());
+   var r=request(metodo,metodo.equals("POST")?"/api/usuarios":"/api/usuarios/"+cliente.id,d,ta);
+   assertEquals(400,r.statusCode(),metodo+" "+caso+": "+r.body());
+   assertTrue(json(r).get("errores").has(caso.getKey()),r.body());
+  }
+  assertEquals(4,usuarios.count());assertEquals(cliente.passwordHash,usuarios.findById(cliente.id).orElseThrow().passwordHash);
+ }
+ @Test void administracionAceptaLimitesDominiosYConservaClaveVacia() throws Exception {
+  for(String dominio:List.of("duoc.cl","profesor.duoc.cl","gmail.com")) {
+   var d=new HashMap<>(cuenta("cliente"));d.put("nombre","n".repeat(50));d.put("apellidos","a".repeat(100));
+   d.put("direccion","d".repeat(300));
+   String local="a".repeat(64);
+   d.put("correo",local+"@"+dominio);
+   var r=request("POST","/api/usuarios",d,ta);assertEquals(201,r.statusCode(),r.body());
+   long id=json(r).get("id").asLong();String hash=usuarios.findById(id).orElseThrow().passwordHash;
+   d.put("contrasena","");d.put("correo",local.toUpperCase(Locale.ROOT)+"@"+dominio.toUpperCase(Locale.ROOT));
+   r=request("PUT","/api/usuarios/"+id,d,ta);assertEquals(200,r.statusCode(),r.body());
+   assertEquals(hash,usuarios.findById(id).orElseThrow().passwordHash);
+  }
+ }
  @Test void loginMeLogoutRevocaToken() throws Exception {
   assertEquals(401,request("POST","/api/auth/login",Map.of("correo",cliente.correo,"contrasena","incorrecta"),null).statusCode());
   var r=request("POST","/api/auth/login",Map.of("correo","CLIENTE@GMAIL.COM","contrasena","Prueba-segura-123"),null);
@@ -104,10 +142,13 @@ class ApiIntegrationTests {
   assertEquals(200,request("GET","/api/productos",null,null).statusCode());
   assertEquals(401,request("POST","/api/productos",datosProducto(),null).statusCode());
   assertEquals(403,request("POST","/api/productos",datosProducto(),tc).statusCode());
-  var r=request("POST","/api/productos",datosProducto(),tv);assertEquals(201,r.statusCode(),r.body());long id=json(r).get("id").asLong();
+  assertEquals(403,request("POST","/api/productos",datosProducto(),tv).statusCode());
+  var r=request("POST","/api/productos",datosProducto(),ta);assertEquals(201,r.statusCode(),r.body());long id=json(r).get("id").asLong();
   var d=datosProducto();d.put("nombre","Guantes editados");assertEquals(200,request("PUT","/api/productos/"+id,d,ta).statusCode());
   assertEquals("Guantes editados",json(request("GET","/api/productos/"+id,null,null)).get("nombre").asText());
-  assertEquals(204,request("DELETE","/api/productos/"+id,null,tv).statusCode());assertEquals(404,request("GET","/api/productos/"+id,null,null).statusCode());
+  assertEquals(403,request("PUT","/api/productos/"+id,d,tv).statusCode());
+  assertEquals(403,request("DELETE","/api/productos/"+id,null,tv).statusCode());
+  assertEquals(204,request("DELETE","/api/productos/"+id,null,ta).statusCode());assertEquals(404,request("GET","/api/productos/"+id,null,null).statusCode());
  }
  @Test void validaPrecioStockOfertaYCategoria() throws Exception {
   for(var entrada:Map.<String,Object>of("precio",-1,"stock",-1,"precioOferta",6000,"categoria","invalida").entrySet()){
@@ -118,7 +159,9 @@ class ApiIntegrationTests {
   assertEquals(403,request("GET","/api/usuarios",null,tv).statusCode());assertEquals(403,request("POST","/api/usuarios",cuenta("vendedor"),tc).statusCode());
   var r=request("POST","/api/usuarios",cuenta("vendedor"),ta);assertEquals(201,r.statusCode(),r.body());long id=json(r).get("id").asLong();
   assertEquals(200,request("GET","/api/usuarios/"+id,null,ta).statusCode());
-  assertEquals(200,request("PUT","/api/usuarios/"+cliente.id,Map.of("correo",cliente.correo,"nombre","Cliente editado","rol","vendedor"),ta).statusCode());
+  var editado=new HashMap<>(cuenta("vendedor")); editado.put("correo",cliente.correo); editado.put("nombre","Cliente editado"); editado.put("contrasena","");
+  assertEquals(200,request("PUT","/api/usuarios/"+cliente.id,editado,ta).statusCode());
+  assertEquals(cliente.passwordHash,usuarios.findById(cliente.id).orElseThrow().passwordHash);
   assertEquals(401,request("GET","/api/auth/me",null,tc).statusCode());
   assertEquals(204,request("DELETE","/api/usuarios/"+id,null,ta).statusCode());
   assertEquals(409,request("DELETE","/api/usuarios/"+admin.id,null,ta).statusCode());

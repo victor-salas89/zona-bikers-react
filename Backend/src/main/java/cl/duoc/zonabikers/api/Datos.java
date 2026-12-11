@@ -8,11 +8,18 @@ public final class Datos {
  private Datos() {}
  public record Login(@NotBlank @Email @Size(max=100) String correo, @NotBlank @Size(max=72) String contrasena) {}
  public record Cuenta(
-  @NotBlank @Email @Size(max=100) String correo, @Size(max=72) String contrasena,
-  @NotBlank @Size(max=50) String nombre, @Size(max=100) String apellidos,
-  @Size(max=9) String run, @Size(max=100) String region, @Size(max=100) String comuna,
-  @Size(max=300) String direccion, @Size(max=10) String fechaNacimiento,
-  @Pattern(regexp="cliente|vendedor|administrador") String rol) {}
+  @NotBlank(message="El correo es requerido.") @Email(message="El correo no es válido.") @Size(max=100,message="El correo no puede superar los 100 caracteres.") String correo, @Size(max=72) String contrasena,
+  @NotBlank(message="El nombre es requerido.") @Size(max=50,message="El nombre no puede superar los 50 caracteres.") String nombre,
+  @NotBlank(message="Los apellidos son requeridos.") @Size(max=100,message="Los apellidos no pueden superar los 100 caracteres.") String apellidos,
+  @NotBlank(message="El RUN es requerido.") @Size(min=7,max=9,message="El RUN debe tener entre 7 y 9 caracteres, sin puntos ni guion.") String run,
+  @Size(max=100) String region, @Size(max=100) String comuna,
+  @NotBlank(message="La dirección es requerida.") @Size(max=300,message="La dirección no puede superar los 300 caracteres.") String direccion, @Size(max=10) String fechaNacimiento,
+  @Pattern(regexp="cliente|vendedor|administrador") String rol) {
+  public Cuenta {
+   correo=limpiar(correo); nombre=limpiar(nombre); apellidos=limpiar(apellidos); run=limpiar(run); direccion=limpiar(direccion);
+  }
+  private static String limpiar(String valor) { return valor==null?null:valor.trim(); }
+ }
  public record UsuarioVista(Long id,String correo,String rol,String nombre,String apellidos,String run,
    String region,String comuna,String direccion,String fechaNacimiento) {
   public static UsuarioVista de(Usuario u) { return new UsuarioVista(u.id,u.correo,u.rol,u.nombre,u.apellidos,u.run,u.region,u.comuna,u.direccion,u.fechaNacimiento); }
