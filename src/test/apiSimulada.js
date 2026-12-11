@@ -48,6 +48,7 @@ export function simularApi(iniciales = [], estaticos = {}) {
       return respuesta(nuevo, id ? 200 : 201);
     }
     if (path.startsWith('/api/pedidos')) {
+      if (metodo === 'GET' && path === '/api/pedidos') return respuesta(estado.pedidos.map(p => ({ id: p.id, fecha: p.fecha, comprador: p.comprador.nombre, estado: p.estado, total: p.total })));
       if (metodo === 'GET') { const p = estado.pedidos.find(p => p.id === path.split('/').at(-1)); return p ? respuesta(p) : fallo('Pedido no disponible.', 404); }
       const productos = d.productos.map(l => { const p = estado.productos.find(p => p.id === l.id); return { id: p.id, nombre: p.nombre, precio: p.precioOferta || p.precio, cantidad: l.cantidad }; });
       const subtotal = productos.reduce((s, p) => s + p.precio * p.cantidad, 0);

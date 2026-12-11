@@ -1,11 +1,11 @@
 # Resultados de Vitest con Chromium
 
-Generado por `npm test`. Última ejecución: 11 de diciembre de 2026 a las 2:14 p. m. (America/Santiago).
+Generado por `npm test`. Última ejecución: 11 de diciembre de 2026 a las 2:36 p. m. (America/Santiago).
 
 ## Entorno y resultado
 
 - Vitest 5.0.5, Playwright 1.64.1, Node v26.7.0.
-- Frontend: **168/168 casos pasaron** en **Chromium 156.0.8078.4 headless**. No se usa Edge, Chrome instalado ni jsdom.
+- Frontend: **181/181 casos pasaron** en **Chromium 156.0.8078.4 headless**. No se usa Edge, Chrome instalado ni jsdom.
 - Servidor: **6/6 casos pasaron** en Vitest con Node.
 - Se conservaron los 120 escenarios originales del frontend y los 6 del servidor. Se verifica su identidad contra `casos-originales.json`; se normalizan el nombre del runner y el escenario de carga de productos, ahora mediante API REST. Las pruebas de persistencia y sesión se adaptaron al contrato HTTP de Evaluación 3.
 - Sin casos omitidos ni pendientes. Un caso frontend verifica la configuración; los otros cubren comportamiento de la aplicación.
@@ -14,10 +14,10 @@ Generado por `npm test`. Última ejecución: 11 de diciembre de 2026 a las 2:14 
 
 | Métrica | Cobertura | Cubierto / total |
 |---|---|---|
-| Sentencias | 97.93% | 805 / 822 |
-| Ramas | 95.18% | 553 / 581 |
-| Funciones | 98.61% | 213 / 216 |
-| Líneas | 98.62% | 646 / 655 |
+| Sentencias | 98.01% | 840 / 857 |
+| Ramas | 95% | 590 / 621 |
+| Funciones | 98.69% | 227 / 230 |
+| Líneas | 98.67% | 670 / 679 |
 
 Informe HTML: [frontend](../coverage/frontend/index.html). Umbrales mantenidos: 90% de sentencias, funciones y líneas; 85% de ramas. Si no se alcanzan, la prueba falla. [Alcance y análisis](COBERTURA.md).
 
@@ -199,17 +199,30 @@ Informe HTML: [servidor](../coverage/server/index.html). Se mide por separado; e
 | FE-155 | Checkout de demostración conserva carrito cuando falla guardado y permite reintentar | Pasó |
 | FE-156 | Checkout de demostración impide compra vacía y muestra resultado inexistente o corrupto sin caerse | Pasó |
 | FE-157 | Checkout de demostración rechaza región, comuna, entrega y estado inválidos; calcula ambas tarifas | Pasó |
-| FE-158 | Productos muestra una tarjeta por cada producto recibido (mock de fetch) | Pasó |
-| FE-159 | Productos pide los datos a la API REST de productos | Pasó |
-| FE-160 | Productos no muestra el mensaje de error cuando la carga resulta bien | Pasó |
-| FE-161 | Productos muestra un mensaje de error si fetch falla (mock de fetch rechazado) | Pasó |
-| FE-162 | Sesión JWT y transporte HTTP renueva antes de una solicitud privada y comparte la renovacion concurrente | Pasó |
-| FE-163 | Sesión JWT y transporte HTTP no renueva sesiones cerradas y no restaura una sesion al recibir una respuesta tardia | Pasó |
-| FE-164 | Sesión JWT y transporte HTTP persiste la sesión y envía Bearer solo a solicitudes privadas | Pasó |
-| FE-165 | Sesión JWT y transporte HTTP descarta sesiones vencidas y borra la sesión ante 401 | Pasó |
-| FE-166 | Sesión JWT y transporte HTTP un 403 informa permisos y conserva una sesión válida | Pasó |
-| FE-167 | Sesión JWT y transporte HTTP limpia al expirar y al cerrar, también cuando hay datos corruptos | Pasó |
-| FE-168 | Sesión JWT y transporte HTTP comunica respuesta inválida y error de red | Pasó |
+| FE-158 | lista y abre precios históricos como administrador | Pasó |
+| FE-159 | lista y abre precios históricos como vendedor | Pasó |
+| FE-160 | lista y abre precios históricos como cliente | Pasó |
+| FE-161 | muestra lista vacía | Pasó |
+| FE-162 | muestra error de red en /admin-pedidos | Pasó |
+| FE-163 | muestra error de red en /admin-pedidos/pedido-1 | Pasó |
+| FE-164 | muestra pedido no disponible al alterar la URL del cliente | Pasó |
+| FE-165 | exige sesión en /pedidos | Pasó |
+| FE-166 | exige sesión en /pedidos/pedido-1 | Pasó |
+| FE-167 | exige sesión en /admin-pedidos | Pasó |
+| FE-168 | exige sesión en /admin-pedidos/pedido-1 | Pasó |
+| FE-169 | bloquea rutas administrativas al cliente | Pasó |
+| FE-170 | ignora respuestas tardías después de cambiar de detalle | Pasó |
+| FE-171 | Productos muestra una tarjeta por cada producto recibido (mock de fetch) | Pasó |
+| FE-172 | Productos pide los datos a la API REST de productos | Pasó |
+| FE-173 | Productos no muestra el mensaje de error cuando la carga resulta bien | Pasó |
+| FE-174 | Productos muestra un mensaje de error si fetch falla (mock de fetch rechazado) | Pasó |
+| FE-175 | Sesión JWT y transporte HTTP renueva antes de una solicitud privada y comparte la renovacion concurrente | Pasó |
+| FE-176 | Sesión JWT y transporte HTTP no renueva sesiones cerradas y no restaura una sesion al recibir una respuesta tardia | Pasó |
+| FE-177 | Sesión JWT y transporte HTTP persiste la sesión y envía Bearer solo a solicitudes privadas | Pasó |
+| FE-178 | Sesión JWT y transporte HTTP descarta sesiones vencidas y borra la sesión ante 401 | Pasó |
+| FE-179 | Sesión JWT y transporte HTTP un 403 informa permisos y conserva una sesión válida | Pasó |
+| FE-180 | Sesión JWT y transporte HTTP limpia al expirar y al cerrar, también cuando hay datos corruptos | Pasó |
+| FE-181 | Sesión JWT y transporte HTTP comunica respuesta inválida y error de red | Pasó |
 
 ## Casos del servidor
 

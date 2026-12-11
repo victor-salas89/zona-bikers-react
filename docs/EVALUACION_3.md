@@ -6,7 +6,7 @@ Frontend React existente, API REST Spring Boot 4.2.0 / Java 21 / paquete cl.duoc
 
 La API usa DTO de entrada con Bean Validation, entidades JPA, repositorios y servicios transaccionales. Productos: código único, categoría, descripción, precio normal/oferta, stock y stock crítico. Usuarios: correo único normalizado, perfil, rol, hash BCrypt y versión de sesión. Pedidos: propietario, datos de entrega, fecha, estado simulado, totales y líneas con precio histórico. Sesiones: identificador JWT, propietario y vencimiento; permiten revocar tokens.
 
-Roles conservados del frontend original: solo administrador modifica productos; vendedor consulta; solo administrador gestiona usuarios. Cliente compra; cada persona consulta únicamente sus pedidos. El servidor no confía en el rol almacenado por React. Al cambiar contraseña/perfil/rol se invalidan las sesiones de esa cuenta.
+Solo administrador modifica productos y gestiona usuarios; vendedor consulta productos. Administrador y vendedor consultan todos los pedidos y sus detalles; cliente consulta únicamente sus pedidos. Sin sesión no hay acceso a pedidos. El servidor no confía en el rol almacenado por React. Al cambiar contraseña/perfil/rol se invalidan las sesiones de esa cuenta.
 
 El checkout original permitía invitados y guardaba una simulación local. Ahora requiere sesión, conserva los datos de entrega y la opción aprobada/rechazada, persiste pedidos en MySQL y verifica precios y stock en el servidor. Aprobación descuenta stock de manera atómica; rechazo no descuenta. Los bloqueos se toman en orden de ID y los reintentos conservan la clave de la solicitud dentro del checkout. El carrito permanece local; no se sincroniza entre dispositivos. No hay pasarela de pagos ni cobros.
 
@@ -36,7 +36,7 @@ Los ejemplos del profesor son referencias de estructura, no dependencias copiada
 | GET/POST /api/usuarios | Administrador, listado/alta |
 | GET/PUT/DELETE /api/usuarios/{id} | Administrador, lectura/edición/borrado |
 | POST /api/pedidos | Autenticado, 201; transacción e idempotencia |
-| GET /api/pedidos y /api/pedidos/{id} | Solo pedidos propios |
+| GET /api/pedidos y /api/pedidos/{id} | Administrador/vendedor: todos; cliente: propios; sin sesión: 401 |
 
 Errores: 400 datos inválidos, 401 sesión ausente/inválida, 403 rol sin permiso, 404 recurso no disponible, 409 duplicados/stock/conflictos. Respuestas de error contienen message; Bean Validation agrega errores por campo. Nunca se retorna passwordHash.
 
@@ -104,7 +104,7 @@ Guardar el ID devuelto. GET y PUT con ese ID: 200. Código repetido: 409. Precio
 
 Para el producto anterior: subtotal 16000, despacho 3990, total 19990 y stock restante 1. Añadir precio o total falsos al JSON no modifica el cálculo del servidor. Repetir con misma clave devuelve el mismo pedido sin descontar nuevamente. Una clave identifica un intento; no reutilizarla para modificar una compra.
 
-8. GET /api/pedidos/{id}: 200 con comprador; 404 con otra cuenta, incluso administrador. Una nueva compra de dos unidades cuando queda una: 409, sin pedido nuevo. Cantidad cero/fraccionaria, estado/entrega inválidos: 400.
+8. GET /api/pedidos/{id}: 200 con comprador, administrador o vendedor; 404 con otro cliente o ID inexistente; 401 sin sesión. GET /api/pedidos devuelve todos para administrador/vendedor y solo los propios para cliente, aunque agregue usuarioId o rol a la URL. No se exponen claves de reintento ni datos de sesión. Una nueva compra de dos unidades cuando queda una: 409, sin pedido nuevo. Cantidad cero/fraccionaria, estado/entrega inválidos: 400.
 9. Probar estado rechazada con una clave nueva y stock suficiente: persiste resultado sin descontar.
 10. POST /api/auth/refresh con token vigente: 200 con token diferente, nuevo vencimiento y mismo perfil. El anterior devuelve 401 y el nuevo permite GET /api/auth/me (200). Conserva las restricciones por rol. Renovar sin token, con uno alterado o después de revocarlo: 401. React renueva al realizar una solicitud privada cuando quedan menos de cinco minutos; no renueva por inactividad. No existe un refresh token independiente.
     POST /api/auth/logout: 204. GET /api/auth/me con ese token: 401. Para demostrar expiración, iniciar backend con JWT_MINUTES=1, hacer login en Swagger y reintentar después de un minuto sin renovar.

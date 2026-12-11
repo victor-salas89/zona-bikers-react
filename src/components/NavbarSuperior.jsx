@@ -41,6 +41,7 @@ function NavbarSuperior() {
             <Nav.Link as={NavLink} to="/noticias">Noticias</Nav.Link>
             <Nav.Link as={NavLink} to="/contacto">Contacto</Nav.Link>
             {usuario ? <>
+              {usuario.rol === 'cliente' && <Nav.Link as={NavLink} to="/pedidos">Mis pedidos</Nav.Link>}
               {usuario.rol !== "cliente" && <Nav.Link as={NavLink} to="/admin">Administración</Nav.Link>}
               <Nav.Item><button type="button" className="btn btn-outline-light btn-sm" onClick={salir}>Cerrar sesión</button></Nav.Item>
             </> : <Nav.Link as={NavLink} to="/login">Iniciar sesión</Nav.Link>}

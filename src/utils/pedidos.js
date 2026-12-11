@@ -37,3 +37,4 @@ export async function guardarPedido(productos, comprador, estado, clave = crypto
   return api('/pedidos', { method: 'POST', body: { productos: productos.map(({ id, cantidad }) => ({ id, cantidad })), comprador, estado, clave } });
 }
 export const leerPedido = id => api('/pedidos/' + encodeURIComponent(id));
+export const listarPedidos = () => api('/pedidos');

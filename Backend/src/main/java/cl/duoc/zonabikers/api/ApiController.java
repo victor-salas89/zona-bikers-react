@@ -11,16 +11,18 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.server.ResponseStatusException;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import java.util.*;
 import static org.springframework.http.HttpStatus.*;
 @RestController @RequestMapping("/api")
 @SecurityRequirement(name="bearerAuth")
 public class ApiController {
- private final ProductoRepository productos; private final UsuarioRepository usuarios; private final PedidoRepository pedidos;
+ private final ProductoRepository productos; private final UsuarioRepository usuarios;
  private final ProductoService productoService; private final UsuarioService usuarioService; private final PedidoService pedidoService;
  private final JwtService jwt; private final PasswordEncoder encoder;
- public ApiController(ProductoRepository p,UsuarioRepository u,PedidoRepository pe,ProductoService ps,UsuarioService us,PedidoService pes,JwtService jwt,PasswordEncoder encoder){
-  productos=p;usuarios=u;pedidos=pe;productoService=ps;usuarioService=us;pedidoService=pes;this.jwt=jwt;this.encoder=encoder;
+ public ApiController(ProductoRepository p,UsuarioRepository u,ProductoService ps,UsuarioService us,PedidoService pes,JwtService jwt,PasswordEncoder encoder){
+  productos=p;usuarios=u;productoService=ps;usuarioService=us;pedidoService=pes;this.jwt=jwt;this.encoder=encoder;
  }
  @GetMapping("/prueba") public Map<String,String> prueba(){return Map.of("mensaje","API Zona Bikers disponible");}
  @PostMapping("/auth/registro") @ResponseStatus(CREATED)
@@ -49,8 +51,15 @@ public class ApiController {
  @PostMapping("/usuarios") @ResponseStatus(CREATED) public UsuarioVista crearUsuario(@Valid @RequestBody Cuenta d,@AuthenticationPrincipal Identidad i){return UsuarioVista.de(usuarioService.guardar(d,null,false,i.id()));}
  @PutMapping("/usuarios/{id}") public UsuarioVista editarUsuario(@PathVariable Long id,@Valid @RequestBody Cuenta d,@AuthenticationPrincipal Identidad i){return UsuarioVista.de(usuarioService.guardar(d,id,false,i.id()));}
  @DeleteMapping("/usuarios/{id}") @ResponseStatus(NO_CONTENT) public void eliminarUsuario(@PathVariable Long id,@AuthenticationPrincipal Identidad i){usuarioService.eliminar(id,i.id());}
- @PostMapping("/pedidos") @ResponseStatus(CREATED) public Pedido comprar(@Valid @RequestBody Compra d,@AuthenticationPrincipal Identidad i){return pedidoService.comprar(d,i.id());}
- @GetMapping("/pedidos") public List<Pedido> pedidos(@AuthenticationPrincipal Identidad i){return pedidos.findByUsuarioIdOrderByFechaDesc(i.id());}
- @GetMapping("/pedidos/{id}") public Pedido pedido(@PathVariable String id,@AuthenticationPrincipal Identidad i){return pedidoService.obtener(id,i.id());}
+ @PostMapping("/pedidos") @ResponseStatus(CREATED) public PedidoVistas.Detalle comprar(@Valid @RequestBody Compra d,@AuthenticationPrincipal Identidad i){return PedidoVistas.Detalle.de(pedidoService.comprar(d,i.id()));}
+ @Operation(summary="Consultar pedidos", description="Administrador y vendedor consultan todos; cliente solo los propios. Identidad y rol obtenidos de la sesión validada, no de parámetros del cliente.")
+ @ApiResponse(responseCode="200",description="Resúmenes de pedidos por fecha descendente; lista vacía si no hay pedidos visibles.")
+ @ApiResponse(responseCode="401",description="Sesión ausente, inválida o vencida.")
+ @GetMapping("/pedidos") public List<PedidoVistas.Resumen> pedidos(@AuthenticationPrincipal Identidad i){return pedidoService.listar(i);}
+ @Operation(summary="Consultar detalle histórico de pedido", description="Administrador y vendedor pueden consultar cualquier pedido; cliente únicamente los propios. No expone claves de reintento, usuarios ni sesiones.")
+ @ApiResponse(responseCode="200",description="Comprador, entrega, líneas y precios históricos del pedido.")
+ @ApiResponse(responseCode="401",description="Sesión ausente, inválida o vencida.")
+ @ApiResponse(responseCode="404",description="Pedido inexistente o ajeno al cliente; no revela su existencia.")
+ @GetMapping("/pedidos/{id}") public PedidoVistas.Detalle pedido(@PathVariable String id,@AuthenticationPrincipal Identidad i){return pedidoService.obtener(id,i);}
 }
 

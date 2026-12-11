@@ -24,6 +24,7 @@ function AdminMenu() {
           <Nav className="ms-auto">
             <Nav.Link as={NavLink} to="/admin" end>Inicio</Nav.Link>
             <Nav.Link as={NavLink} to="/admin-productos">Productos</Nav.Link>
+            <Nav.Link as={NavLink} to="/admin-pedidos">Pedidos</Nav.Link>
             {usuario?.rol === 'administrador' && <Nav.Link as={NavLink} to="/admin-usuarios">Usuarios</Nav.Link>}
             <Nav.Link as={NavLink} to="/">Volver a la tienda</Nav.Link>
           </Nav>

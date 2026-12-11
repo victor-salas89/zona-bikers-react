@@ -2,6 +2,8 @@ package cl.duoc.zonabikers.service;
 import cl.duoc.zonabikers.api.Datos.*;
 import cl.duoc.zonabikers.model.*;
 import cl.duoc.zonabikers.repository.*;
+import cl.duoc.zonabikers.security.JwtService.Identidad;
+import cl.duoc.zonabikers.api.PedidoVistas;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
@@ -46,8 +48,19 @@ public class PedidoService {
   p.total=p.subtotal.add(p.costoEntrega);
   return pedidos.saveAndFlush(p);
  }
- public Pedido obtener(String id, Long usuarioId) {
-  return pedidos.findById(id).filter(p->p.usuarioId.equals(usuarioId)).orElseThrow(()->new ResponseStatusException(NOT_FOUND,"Pedido no disponible."));
+ private boolean consultaGlobal(Identidad identidad) {
+  return "administrador".equals(identidad.rol()) || "vendedor".equals(identidad.rol());
+ }
+ @Transactional(readOnly=true) public List<PedidoVistas.Resumen> listar(Identidad identidad) {
+  var lista=consultaGlobal(identidad)
+   ? pedidos.findAll(org.springframework.data.domain.Sort.by(org.springframework.data.domain.Sort.Direction.DESC,"fecha","id"))
+   : pedidos.findByUsuarioIdOrderByFechaDesc(identidad.id());
+  return lista.stream().map(PedidoVistas.Resumen::de).toList();
+ }
+ @Transactional(readOnly=true) public PedidoVistas.Detalle obtener(String id, Identidad identidad) {
+  var pedido=pedidos.findById(id).filter(p->consultaGlobal(identidad) || p.usuarioId.equals(identidad.id()))
+   .orElseThrow(()->new ResponseStatusException(NOT_FOUND,"Pedido no disponible."));
+  return PedidoVistas.Detalle.de(pedido);
  }
 }
 

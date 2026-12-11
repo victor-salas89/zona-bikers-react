@@ -78,6 +78,7 @@ El chat sigue usando `server/chat.js`: Vite conserva su middleware `/api/chat`, 
 | Consultar catálogo/ofertas y preparar carrito | Sí | Sí | Sí | Sí |
 | Registro público | Solo crea cliente | Solo crea cliente | Solo crea cliente | Solo crea cliente |
 | Crear y consultar pedidos propios | No | Sí | Sí | Sí |
+| Consultar todos los pedidos y detalles | No | No | Sí | Sí |
 | Crear/editar/eliminar productos | No | No | No | Sí |
 | CRUD de usuarios y asignación de roles | No | No | No | Sí |
 | Importación de datos locales antiguos | No | No | No | Sí |
@@ -103,7 +104,9 @@ Los datos antiguos de localStorage **no autorizan acceso ni se usan como catálo
 
 El carrito continúa en localStorage para poder prepararlo sin sesión. Al confirmar se exige login y se vuelve al checkout. El navegador envía IDs y cantidades, nunca precios como autoridad. El servidor valida datos, entrega, región/comuna, stock y cantidades; aplica la oferta vigente y calcula despacho ($3.990) o retiro ($0).
 
-Una compra simulada aprobada guarda pedido y líneas históricas y descuenta stock en una transacción. Una rechazada guarda el resultado sin descontar ni vaciar el carrito. Los bloqueos impiden sobreventa concurrente; la clave de intento evita duplicados al reintentar una solicitud desde el checkout. Los pedidos solo pueden leerse por su propietario, incluso si quien consulta es administrador.
+Una compra simulada aprobada guarda pedido y líneas históricas y descuenta stock en una transacción. Una rechazada guarda el resultado sin descontar ni vaciar el carrito. Los bloqueos impiden sobreventa concurrente; la clave de intento evita duplicados al reintentar una solicitud desde el checkout. Administrador y vendedor consultan todos los pedidos y detalles desde «Pedidos» en el menú administrativo. Cliente consulta únicamente los propios desde «Mis pedidos». Sin sesión no hay acceso.
+
+Se reutilizan GET `/api/pedidos` (resúmenes) y GET `/api/pedidos/{id}` (detalle histórico). La API obtiene identidad y rol de la sesión validada; ignora parámetros de propietario/rol enviados por el navegador. Un pedido ajeno al cliente responde 404 igual que uno inexistente; sin sesión responde 401. Los DTO omiten usuarioId, clave de reintento, contraseñas y datos de sesión. Las rutas `/admin-pedidos` y `/admin-pedidos/:id` requieren administrador o vendedor; `/pedidos` y `/pedidos/:id` requieren sesión. Checkout y resultado de compra conservan su flujo.
 
 El resumen previo del carrito es orientativo: el total definitivo usa los precios vigentes del servidor. No se integró pasarela de pago, despacho real ni envío de correos. Los pedidos antiguos del navegador no se importan como ventas. No se necesita EC2; el video de defensa sigue pendiente.
 

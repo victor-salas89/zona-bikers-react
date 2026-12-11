@@ -209,6 +209,43 @@ class ApiIntegrationTests {
   assertEquals(404,request("GET","/api/pedidos/"+p.get("id").asText(),null,to).statusCode());
   assertEquals(200,request("GET","/api/pedidos/"+p.get("id").asText(),null,tc).statusCode());
  }
+ @Test void consultaPedidosSegunIdentidadYNoParametrosDelCliente() throws Exception {
+  assertEquals("[]",request("GET","/api/pedidos",null,ta).body());
+  var a=request("POST","/api/pedidos",compra("rechazada","cliente-a",1),tc);
+  var b=request("POST","/api/pedidos",compra("rechazada","cliente-b",1),to);
+  assertEquals(201,a.statusCode());assertEquals(201,b.statusCode());
+  String idA=json(a).get("id").asText(), idB=json(b).get("id").asText();
+  for(String token:List.of(ta,tv)) {
+   var lista=request("GET","/api/pedidos",null,token);assertEquals(200,lista.statusCode());
+   assertEquals(2,json(lista).size());
+   for(String id:List.of(idA,idB)) {
+    var detalle=request("GET","/api/pedidos/"+id,null,token);assertEquals(200,detalle.statusCode());
+    assertEquals(id,json(detalle).get("id").asText());
+    assertEquals(8000,json(detalle).get("productos").get(0).get("precio").asInt());
+    for(String campo:List.of("usuarioId","clave","passwordHash","contrasena","sesion","token")) {
+     assertFalse(json(detalle).has(campo),campo);assertFalse(json(lista).get(0).has(campo),campo);
+     assertFalse(json(a).has(campo),campo);
+    }
+   }
+   assertEquals(404,request("GET","/api/pedidos/inexistente",null,token).statusCode());
+  }
+  var propios=request("GET","/api/pedidos?usuarioId="+otro.id+"&rol=administrador",null,tc);
+  assertEquals(200,propios.statusCode());assertEquals(1,json(propios).size());
+  assertEquals(idA,json(propios).get(0).get("id").asText());
+  assertEquals(200,request("GET","/api/pedidos/"+idA,null,tc).statusCode());
+  assertEquals(404,request("GET","/api/pedidos/"+idB+"?usuarioId="+otro.id+"&rol=administrador",null,tc).statusCode());
+  assertEquals(404,request("GET","/api/pedidos/"+idA,null,to).statusCode());
+  assertEquals(401,request("GET","/api/pedidos",null,null).statusCode());
+  assertEquals(401,request("GET","/api/pedidos/"+idA,null,null).statusCode());
+  assertEquals(403,request("POST","/api/productos",datosProducto(),tv).statusCode());
+  assertEquals(403,request("PUT","/api/productos/"+producto.id,datosProducto(),tv).statusCode());
+  assertEquals(403,request("DELETE","/api/productos/"+producto.id,null,tv).statusCode());
+  assertEquals(403,request("GET","/api/usuarios",null,tv).statusCode());
+  assertEquals(403,request("POST","/api/usuarios",cuenta("cliente"),tv).statusCode());
+  var swagger=json(request("GET","/v3/api-docs",null,null)).get("paths");
+  assertTrue(swagger.get("/api/pedidos").get("get").get("responses").has("401"));
+  assertTrue(swagger.get("/api/pedidos/{id}").get("get").get("responses").has("404"));
+ }
  @Test void rechazoNoDescuentaYStockInsuficienteNoCreaPedido() throws Exception {
   assertEquals(201,request("POST","/api/pedidos",compra("rechazada","rechazo",2),tc).statusCode());assertEquals(3,productos.findById(producto.id).orElseThrow().stock);
   assertEquals(409,request("POST","/api/pedidos",compra("aprobada","sin-stock",4),tc).statusCode());assertEquals(1,pedidos.count());

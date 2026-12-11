@@ -1,15 +1,15 @@
 # Cobertura de testing
 
-Ejecución: 11 de diciembre de 2026 a las 2:14 p. m. (America/Santiago). Herramientas: Vitest 5.0.5, proveedor de navegador Playwright y cobertura V8. Los resultados proceden de los mismos casos que se ejecutan con `npm test`.
+Ejecución: 11 de diciembre de 2026 a las 2:36 p. m. (America/Santiago). Herramientas: Vitest 5.0.5, proveedor de navegador Playwright y cobertura V8. Los resultados proceden de los mismos casos que se ejecutan con `npm test`.
 
 ## Frontend en Chromium
 
 | Métrica | Cobertura | Cubierto / total |
 |---|---|---|
-| Sentencias | 97.93% | 805 / 822 |
-| Ramas | 95.18% | 553 / 581 |
-| Funciones | 98.61% | 213 / 216 |
-| Líneas | 98.62% | 646 / 655 |
+| Sentencias | 98.01% | 840 / 857 |
+| Ramas | 95% | 590 / 621 |
+| Funciones | 98.69% | 227 / 230 |
+| Líneas | 98.67% | 670 / 679 |
 
 El alcance incluye los archivos JS y JSX de `src/`, también los no importados por la suite. Se excluyen las pruebas, `src/test/` y `src/main.jsx` (arranque). No se miden CSS, SVG, JSON, dependencias, servicios externos ni una auditoría visual. Los informes HTML y LCOV se regeneran en `coverage/frontend/`.
 
