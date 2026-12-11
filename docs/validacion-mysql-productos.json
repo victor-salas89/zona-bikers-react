@@ -1,0 +1,23 @@
+{
+  "date": "2026-12-11T18:37:58.910Z",
+  "base": "4a5e62f",
+  "checks": [
+    "Existing rows and values preserved, including DECIMAL(38,2) maximum",
+    "Full unique code index preserved",
+    "Current backend starts with ddl-auto=validate",
+    "Create/edit decimal product, empty/null/absent description, 768-character unique code and invalid precision rejection",
+    "Historical order prices and totals persist with two decimal places"
+  ],
+  "cleanup": {
+    "container": true,
+    "volume": true,
+    "downloadedImage": true
+  },
+  "head": "aa644f08748230e6060bac2cf14a2d3d47832168",
+  "mysql": "8.4.13\t16384\tutf8mb4\tutf8mb4_0900_ai_ci\tONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION",
+  "image": "[\"mysql@sha256:32e5836cf9530d670b55a27114f647c7d6bca27efacb87b47f83b41e7362c378\"]",
+  "beforeSchema": "pedido_items\tcantidad\tint\tYES\npedido_items\tprecio\tdecimal(38,2)\tYES\npedido_items\tid\tbigint\tYES\npedido_items\tnombre\tvarchar(255)\tYES\npedido_items\tpedido_id\tvarchar(255)\tNO\npedidos\tcosto_entrega\tdecimal(38,2)\tYES\npedidos\tsubtotal\tdecimal(38,2)\tYES\npedidos\ttotal\tdecimal(38,2)\tYES\npedidos\tfecha\tdatetime(6)\tYES\npedidos\tusuario_id\tbigint\tNO\npedidos\tdireccion\tvarchar(300)\tYES\npedidos\tclave\tvarchar(255)\tNO\npedidos\tcomuna\tvarchar(255)\tYES\npedidos\tcorreo\tvarchar(255)\tYES\npedidos\tentrega\tvarchar(255)\tYES\npedidos\testado\tvarchar(255)\tYES\npedidos\tid\tvarchar(255)\tNO\npedidos\tnombre\tvarchar(255)\tYES\npedidos\tregion\tvarchar(255)\tYES\nproductos\tprecio\tdecimal(12,0)\tNO\nproductos\tprecio_oferta\tdecimal(12,0)\tYES\nproductos\tstock\tint\tNO\nproductos\tstock_critico\tint\tYES\nproductos\tid\tbigint\tNO\nproductos\tversion\tbigint\tNO\nproductos\tcodigo\tvarchar(40)\tNO\nproductos\tnombre\tvarchar(100)\tNO\nproductos\tdescripcion\tvarchar(500)\tNO\nproductos\timagen\tvarchar(2000)\tYES\nproductos\talt\tvarchar(255)\tYES\nproductos\tcategoria\tvarchar(255)\tNO",
+  "afterSchema": "pedido_items\tcantidad\tint\tYES\npedido_items\tprecio\tdecimal(38,2)\tYES\npedido_items\tid\tbigint\tYES\npedido_items\tnombre\tvarchar(255)\tYES\npedido_items\tpedido_id\tvarchar(255)\tNO\npedidos\tcosto_entrega\tdecimal(38,2)\tYES\npedidos\tsubtotal\tdecimal(38,2)\tYES\npedidos\ttotal\tdecimal(38,2)\tYES\npedidos\tfecha\tdatetime(6)\tYES\npedidos\tusuario_id\tbigint\tNO\npedidos\tdireccion\tvarchar(300)\tYES\npedidos\tclave\tvarchar(255)\tNO\npedidos\tcomuna\tvarchar(255)\tYES\npedidos\tcorreo\tvarchar(255)\tYES\npedidos\tentrega\tvarchar(255)\tYES\npedidos\testado\tvarchar(255)\tYES\npedidos\tid\tvarchar(255)\tNO\npedidos\tnombre\tvarchar(255)\tYES\npedidos\tregion\tvarchar(255)\tYES\nproductos\tprecio\tdecimal(14,2)\tNO\nproductos\tprecio_oferta\tdecimal(14,2)\tYES\nproductos\tstock\tint\tNO\nproductos\tstock_critico\tint\tYES\nproductos\tid\tbigint\tNO\nproductos\tversion\tbigint\tNO\nproductos\tcodigo\tvarchar(768)\tNO\nproductos\tnombre\tvarchar(100)\tNO\nproductos\tdescripcion\tvarchar(500)\tNO\nproductos\timagen\tvarchar(2000)\tYES\nproductos\talt\tvarchar(255)\tYES\nproductos\tcategoria\tvarchar(255)\tNO",
+  "index": "UKh04wpyqwddobltuqq56cp6s05\t0\tcodigo\tNULL",
+  "success": true
+}
