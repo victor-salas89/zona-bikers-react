@@ -28,7 +28,7 @@ export function validarCompra(datos) {
   return errores;
 }
 export function resumenCompra(productos, entrega) {
-  const subtotal = productos.reduce((suma, p) => suma + precioVigente(p) * p.cantidad, 0);
+  const subtotal = productos.reduce((suma, p) => suma + Math.round(precioVigente(p) * 100) * p.cantidad, 0) / 100;
   const costoEntrega = entregas[entrega]?.costo || 0;
   return { subtotal, costoEntrega, total: subtotal + costoEntrega };
 }

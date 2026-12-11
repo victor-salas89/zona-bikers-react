@@ -475,7 +475,7 @@ describe('Administración persistente', () => {
   it('crea un producto y lo muestra en el catálogo', async () => {
     abrir('/admin-nuevo-producto');
     enviar('Guardar producto');
-    expect(screen.getByText('Ingresa un precio válido.')).toBeTruthy();
+    expect(screen.getByText(/Ingresa un precio válido/)).toBeTruthy();
     escribir('Código', 'GUA002');
     escribir('Nombre', 'Guantes nuevos');
     escribir('Descripción', 'Protección para manos');

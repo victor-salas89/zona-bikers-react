@@ -1,5 +1,5 @@
 {
-  "fechaUTC": "2026-11-24T15:29:52.777Z",
+  "fechaUTC": "2026-12-11T17:14:18.359Z",
   "zonaHoraria": "America/Santiago",
   "herramienta": "Vitest",
   "versiones": {
@@ -13,7 +13,7 @@
     "servidor": "Node.js"
   },
   "casos": {
-    "frontend": 151,
+    "frontend": 168,
     "servidor": 6
   },
   "casosOriginalesConservados": {
@@ -23,28 +23,28 @@
   "cobertura": {
     "frontend": {
       "lines": {
-        "total": 652,
-        "covered": 642,
+        "total": 655,
+        "covered": 646,
         "skipped": 0,
-        "pct": 98.46
+        "pct": 98.62
       },
       "statements": {
-        "total": 821,
-        "covered": 803,
+        "total": 822,
+        "covered": 805,
         "skipped": 0,
-        "pct": 97.8
+        "pct": 97.93
       },
       "functions": {
-        "total": 215,
-        "covered": 212,
+        "total": 216,
+        "covered": 213,
         "skipped": 0,
-        "pct": 98.6
+        "pct": 98.61
       },
       "branches": {
-        "total": 554,
-        "covered": 528,
+        "total": 581,
+        "covered": 553,
         "skipped": 0,
-        "pct": 95.3
+        "pct": 95.18
       },
       "branchesTrue": {
         "total": 0,

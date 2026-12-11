@@ -70,7 +70,7 @@ export function CarritoProvider({
     setError('');
     setCarrito([]);
   };
-  const total = carrito.reduce((suma, p) => suma + precioVigente(p) * p.cantidad, 0);
+  const total = carrito.reduce((suma, p) => suma + Math.round(precioVigente(p) * 100) * p.cantidad, 0) / 100;
   const cantidadTotal = carrito.reduce((suma, p) => suma + p.cantidad, 0);
   return <CarritoContext.Provider value={{
     carrito,

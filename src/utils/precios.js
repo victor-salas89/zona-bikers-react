@@ -10,6 +10,11 @@ export function precioVigente(producto) {
 
 export function validarOferta(precio, precioOferta) {
   if (precioOferta === '' || precioOferta === undefined || precioOferta === null) return '';
-  return Number.isFinite(Number(precioOferta)) && Number(precioOferta) > 0 && Number(precioOferta) < Number(precio)
+  return importeValido(precioOferta) && Number(precioOferta) > 0 && Number(precioOferta) < Number(precio)
     ? '' : 'El precio de oferta debe ser positivo y menor al precio normal.';
+}
+
+/** DECIMAL(14,2): valida sin redondear silenciosamente. */
+export function importeValido(valor) {
+  return valor != null && String(valor).trim() !== '' && /^\d{1,12}(\.\d{1,2})?$/.test(String(valor)) && Number.isFinite(Number(valor));
 }

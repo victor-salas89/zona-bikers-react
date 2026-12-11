@@ -150,6 +150,42 @@ class ApiIntegrationTests {
   assertEquals(403,request("DELETE","/api/productos/"+id,null,tv).statusCode());
   assertEquals(204,request("DELETE","/api/productos/"+id,null,ta).statusCode());assertEquals(404,request("GET","/api/productos/"+id,null,null).statusCode());
  }
+ @Test void productosOpcionalesDecimalesYCodigosLargos() throws Exception {
+  for(String metodo:List.of("POST","PUT")) for(int caso=0;caso<3;caso++) {
+   var d=datosProducto();d.put("codigo",metodo+caso+"X".repeat(700));
+   if(caso==0)d.remove("descripcion");else d.put("descripcion",caso==1?null:"");
+   d.put("precio",new BigDecimal("12.35"));d.put("precioOferta",new BigDecimal("10.15"));
+   var r=request(metodo,metodo.equals("POST")?"/api/productos":"/api/productos/"+producto.id,d,ta);
+   assertEquals(metodo.equals("POST")?201:200,r.statusCode(),r.body());
+   var guardado=productos.findById(json(r).get("id").asLong()).orElseThrow();
+   assertEquals(d.get("codigo"),guardado.codigo);assertEquals("",guardado.descripcion);
+   assertEquals(0,new BigDecimal("12.35").compareTo(guardado.precio));
+   assertEquals(0,new BigDecimal("10.15").compareTo(guardado.precioOferta));
+   assertEquals(409,request("POST","/api/productos",d,ta).statusCode());
+  }
+  var r=request("POST","/api/pedidos",compra("aprobada","decimal",2),tc);
+  assertEquals(201,r.statusCode(),r.body());
+  var leido=json(request("GET","/api/pedidos/"+json(r).get("id").asText(),null,tc));
+  assertEquals(0,new BigDecimal("4010.30").compareTo(new BigDecimal(leido.get("total").asText())));
+  assertEquals(0,new BigDecimal("10.15").compareTo(new BigDecimal(leido.get("productos").get(0).get("precio").asText())));
+ }
+ @Test void productosValidanLimitesEnCreacionYEdicion() throws Exception {
+  for(String metodo:List.of("POST","PUT")) {
+   String ruta=metodo.equals("POST")?"/api/productos":"/api/productos/"+producto.id;
+   for(var entrada:Map.<String,Object>of("codigo"," a ","descripcion","d".repeat(501),"precio",new BigDecimal("1.001"),"stock",1.5,"stockCritico",1.5).entrySet()) {
+    var d=datosProducto();d.put(entrada.getKey(),entrada.getValue());
+    assertEquals(400,request(metodo,ruta,d,ta).statusCode(),entrada.getKey());
+   }
+   for(String campo:List.of("precio","codigo")) for(int caso=0;caso<2;caso++) {
+    var d=datosProducto();if(caso==0)d.remove(campo);else d.put(campo,null);
+    assertEquals(400,request(metodo,ruta,d,ta).statusCode());
+   }
+   var d=datosProducto();d.put("codigo",metodo+"X".repeat(769-metodo.length()));
+   assertEquals(400,request(metodo,ruta,d,ta).statusCode());
+   d.put("codigo",metodo+"X".repeat(768-metodo.length()));d.put("descripcion","d".repeat(500));d.put("precio",0);
+   assertEquals(metodo.equals("POST")?201:200,request(metodo,ruta,d,ta).statusCode());
+  }
+ }
  @Test void validaPrecioStockOfertaYCategoria() throws Exception {
   for(var entrada:Map.<String,Object>of("precio",-1,"stock",-1,"precioOferta",6000,"categoria","invalida").entrySet()){
    var d=datosProducto();d.put(entrada.getKey(),entrada.getValue());assertEquals(400,request("POST","/api/productos",d,ta).statusCode(),entrada.getKey());

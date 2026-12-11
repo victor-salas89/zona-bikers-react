@@ -78,7 +78,7 @@ El chat sigue usando `server/chat.js`: Vite conserva su middleware `/api/chat`, 
 | Consultar catálogo/ofertas y preparar carrito | Sí | Sí | Sí | Sí |
 | Registro público | Solo crea cliente | Solo crea cliente | Solo crea cliente | Solo crea cliente |
 | Crear y consultar pedidos propios | No | Sí | Sí | Sí |
-| Crear/editar/eliminar productos | No | No | Sí | Sí |
+| Crear/editar/eliminar productos | No | No | No | Sí |
 | CRUD de usuarios y asignación de roles | No | No | No | Sí |
 | Importación de datos locales antiguos | No | No | No | Sí |
 
@@ -89,6 +89,8 @@ React persiste token, vencimiento y perfil en `sesionBikers`; no guarda contrase
 La renovación usa `POST /api/auth/refresh` con el JWT vigente. Entrega un JWT nuevo y revoca el anterior dentro de una transacción. React la solicita antes de una operación privada cuando quedan menos de cinco minutos y coordina solicitudes simultáneas. Una sesión inactiva vence; un token vencido, revocado o alterado no permite renovar y requiere iniciar sesión otra vez. Este mecanismo no usa un refresh token separado ni almacena la contraseña.
 
 ## Migración y compra
+
+Para desplegar los ajustes de productos y conservar datos existentes, consultar [migración de columnas y límites técnicos](docs/ajustes-productos.md). La migración está documentada y no se ejecuta automáticamente.
 
 El catálogo inicial se copia desde `Backend/src/main/resources/catalogo-inicial.json`. Los JSON de noticias/equipo siguen siendo recursos estáticos.
 
@@ -114,7 +116,7 @@ Abrir [Swagger UI local](http://localhost:8080/swagger-ui/index.html). OpenAPI J
 3. Hacer login en POST /api/auth/login y copiar solo el campo token.
 4. En **Authorize**, pegar el JWT (sin escribir Bearer) y probar GET /api/auth/me.
 5. Con cliente, POST /api/productos y GET /api/usuarios deben devolver 403.
-6. Con vendedor, probar CRUD de productos; usuarios debe seguir devolviendo 403.
+6. Con vendedor, consultar productos; POST, PUT y DELETE de productos y acceso a usuarios deben devolver 403.
 7. Con administrador, probar CRUD de usuarios y productos. No se devuelven hashes.
 8. Crear un pedido, consultar su ID y comprobar stock; probar cantidades inválidas, falta de stock y otro propietario.
 9. Cerrar sesión con POST /api/auth/logout; reutilizar ese token debe devolver 401.

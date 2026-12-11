@@ -25,13 +25,13 @@ public final class Datos {
   public static UsuarioVista de(Usuario u) { return new UsuarioVista(u.id,u.correo,u.rol,u.nombre,u.apellidos,u.run,u.region,u.comuna,u.direccion,u.fechaNacimiento); }
  }
  public record ProductoDatos(
-  @NotBlank @Size(min=3,max=40) String codigo, @NotBlank @Size(max=100) String nombre,
-  @NotBlank @Size(max=500) String descripcion,
-  @NotNull @DecimalMin("0") @Digits(integer=12,fraction=0) BigDecimal precio,
-  @DecimalMin(value="0",inclusive=false) @Digits(integer=12,fraction=0) BigDecimal precioOferta,
+  @NotBlank @Size(min=3,max=768) String codigo, @NotBlank @Size(max=100) String nombre,
+  @Size(max=500) String descripcion,
+  @NotNull @DecimalMin("0") @Digits(integer=12,fraction=2) BigDecimal precio,
+  @DecimalMin(value="0",inclusive=false) @Digits(integer=12,fraction=2) BigDecimal precioOferta,
   @NotNull @Min(0) Integer stock, @Min(0) Integer stockCritico,
   @NotBlank @Pattern(regexp="cascos|guantes|chaquetas|protecciones|otros") String categoria,
-  @Size(max=2000) @Pattern(regexp="^(https?://|\\.?/).*") String imagen, @Size(max=255) String alt) {}
+  @Size(max=2000) @Pattern(regexp="^(https?://|\\.?/).*") String imagen, @Size(max=255) String alt) { public ProductoDatos { codigo=codigo==null?null:codigo.trim(); } }
  public record CompradorDatos(
   @NotBlank @Size(min=2,max=100) String nombre, @NotBlank @Email @Size(max=100) String correo,
   @NotBlank @Size(min=5,max=300) String direccion, @NotBlank String region, @NotBlank String comuna,

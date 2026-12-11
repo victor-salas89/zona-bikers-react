@@ -12,9 +12,9 @@ public class Pedido {
  public Instant fecha;
  public String estado;
  @Embedded public Comprador comprador;
- public BigDecimal subtotal;
- public BigDecimal costoEntrega;
- public BigDecimal total;
+ @Column(precision=21, scale=2) public BigDecimal subtotal;
+ @Column(precision=21, scale=2) public BigDecimal costoEntrega;
+ @Column(precision=21, scale=2) public BigDecimal total;
  @ElementCollection(fetch=FetchType.EAGER) @CollectionTable(name="pedido_items")
  public List<Item> productos = new ArrayList<>();
  @Embeddable public static class Comprador {
@@ -28,7 +28,7 @@ public class Pedido {
  @Embeddable public static class Item {
   public Long id;
   public String nombre;
-  public BigDecimal precio;
+  @Column(precision=21, scale=2) public BigDecimal precio;
   public int cantidad;
  }
 }

@@ -6,7 +6,7 @@ Frontend React existente, API REST Spring Boot 4.2.0 / Java 21 / paquete cl.duoc
 
 La API usa DTO de entrada con Bean Validation, entidades JPA, repositorios y servicios transaccionales. Productos: código único, categoría, descripción, precio normal/oferta, stock y stock crítico. Usuarios: correo único normalizado, perfil, rol, hash BCrypt y versión de sesión. Pedidos: propietario, datos de entrega, fecha, estado simulado, totales y líneas con precio histórico. Sesiones: identificador JWT, propietario y vencimiento; permiten revocar tokens.
 
-Roles conservados del frontend original: administrador y vendedor gestionan productos; solo administrador gestiona usuarios. Cliente compra; cada persona consulta únicamente sus pedidos. El servidor no confía en el rol almacenado por React. Al cambiar contraseña/perfil/rol se invalidan las sesiones de esa cuenta.
+Roles conservados del frontend original: solo administrador modifica productos; vendedor consulta; solo administrador gestiona usuarios. Cliente compra; cada persona consulta únicamente sus pedidos. El servidor no confía en el rol almacenado por React. Al cambiar contraseña/perfil/rol se invalidan las sesiones de esa cuenta.
 
 El checkout original permitía invitados y guardaba una simulación local. Ahora requiere sesión, conserva los datos de entrega y la opción aprobada/rechazada, persiste pedidos en MySQL y verifica precios y stock en el servidor. Aprobación descuenta stock de manera atómica; rechazo no descuenta. Los bloqueos se toman en orden de ID y los reintentos conservan la clave de la solicitud dentro del checkout. El carrito permanece local; no se sincroniza entre dispositivos. No hay pasarela de pagos ni cobros.
 
@@ -25,9 +25,9 @@ Los ejemplos del profesor son referencias de estructura, no dependencias copiada
 |---|---|
 | GET /api/prueba | Público, 200 |
 | GET /api/productos y /api/productos/{id} | Público; 404 si no existe |
-| POST /api/productos | Administrador/vendedor, 201 |
-| PUT /api/productos/{id} | Administrador/vendedor, 200 |
-| DELETE /api/productos/{id} | Administrador/vendedor, 204 |
+| POST /api/productos | Administrador, 201 |
+| PUT /api/productos/{id} | Administrador, 200 |
+| DELETE /api/productos/{id} | Administrador, 204 |
 | POST /api/auth/registro | Público, 201, rol cliente exclusivamente |
 | POST /api/auth/login | Público, token + expira + usuario; 401 si credenciales incorrectas |
 | GET /api/auth/me | Sesión vigente, perfil sin contraseña |
@@ -65,7 +65,7 @@ Esperado: 201, rol cliente, sin contraseña/hash. Repetir correo: 409. Añadir r
 3. POST /api/auth/login con correo y contrasena. Copiar token a Authorize; el esquema agrega Bearer automáticamente.
 4. GET /api/auth/me: 200. GET /api/usuarios o POST /api/productos con cliente: 403.
 5. Login administrador configurado por entorno. Crear vendedor mediante POST /api/usuarios usando correo, nombre, contrasena y rol vendedor. Listar, consultar, modificar y borrar un usuario de prueba; nunca usar la propia cuenta para borrado.
-6. Con administrador o vendedor, POST /api/productos:
+6. Con administrador, POST /api/productos:
 
 ```json
 {
@@ -108,7 +108,7 @@ Para el producto anterior: subtotal 16000, despacho 3990, total 19990 y stock re
 9. Probar estado rechazada con una clave nueva y stock suficiente: persiste resultado sin descontar.
 10. POST /api/auth/refresh con token vigente: 200 con token diferente, nuevo vencimiento y mismo perfil. El anterior devuelve 401 y el nuevo permite GET /api/auth/me (200). Conserva las restricciones por rol. Renovar sin token, con uno alterado o después de revocarlo: 401. React renueva al realizar una solicitud privada cuando quedan menos de cinco minutos; no renueva por inactividad. No existe un refresh token independiente.
     POST /api/auth/logout: 204. GET /api/auth/me con ese token: 401. Para demostrar expiración, iniciar backend con JWT_MINUTES=1, hacer login en Swagger y reintentar después de un minuto sin renovar.
-11. DELETE del producto de prueba como vendedor/administrador: 204. Las líneas de pedidos previos conservan nombre/precio aunque se elimine el producto.
+11. DELETE del producto de prueba como administrador: 204; vendedor: 403. Las líneas de pedidos previos conservan nombre/precio aunque se elimine el producto.
 
 Swagger muestra candados en operaciones del controlador; la tabla anterior describe cuáles son públicas. Authorize no altera permisos del usuario: el servidor decide.
 
